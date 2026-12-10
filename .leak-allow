@@ -5,5 +5,8 @@
 Seven Media Group
 southerncrossaustereo/public-skill-marketplace
 
+# The release bot (a GitHub App); public as the author of every release commit
+public-smg-skills
+
 # Azure DevOps' Entra application ID (Microsoft-published, used with az rest)
 499b84ac-1321-427f-aa17-267ca6975798
