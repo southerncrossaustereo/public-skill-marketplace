@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Refuse commits whose added lines look organisation-specific or secret.
+set -euo pipefail
+: "${LEAK_DENYLIST_FILE:=$HOME/.config/git-hooks/public-skill-marketplace/denylist}"
+export LEAK_DENYLIST_FILE
+exec "$(git rev-parse --show-toplevel)/scripts/leak-check.sh" staged

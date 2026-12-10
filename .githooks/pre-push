@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Pushing to a public repo publishes immediately, so check everything being
+# pushed: the full tree of each pushed commit, the messages of commits the
+# remote doesn't have yet, and (if installed) a gitleaks secret scan.
+set -euo pipefail
+: "${LEAK_DENYLIST_FILE:=$HOME/.config/git-hooks/public-skill-marketplace/denylist}"
+export LEAK_DENYLIST_FILE
+check="$(git rev-parse --show-toplevel)/scripts/leak-check.sh"
+zero=0000000000000000000000000000000000000000
+status=0
+
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue            # deleting a ref
+  "$check" tree "$local_sha" || status=1
+  "$check" messages "$local_sha" --not --remotes || status=1
+  if command -v gitleaks >/dev/null; then
+    gitleaks git --redact --no-banner --log-opts="$local_sha --not --remotes" . || status=1
+  else
+    echo "pre-push: gitleaks not on PATH; secret scan skipped (CI still runs it)." >&2
+  fi
+done
+
+exit $status

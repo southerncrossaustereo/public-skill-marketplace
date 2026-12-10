@@ -1,0 +1,9 @@
+# Text that is public on purpose. Each line is a case-insensitive extended
+# regex; matches are removed before the leak checks run. Keep entries exact.
+
+# Owner name and the repo's own slug
+Seven Media Group
+southerncrossaustereo/public-skill-marketplace
+
+# Azure DevOps' Entra application ID (Microsoft-published, used with az rest)
+499b84ac-1321-427f-aa17-267ca6975798
