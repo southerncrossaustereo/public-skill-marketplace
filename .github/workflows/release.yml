@@ -1,0 +1,61 @@
+# Release the marketplace with semantic-release from conventional commits.
+#   uat  -> pre-release vX.Y.Z-uat.N
+#   main -> stable vX.Y.Z
+# In one run, semantic-release validates the stamped release, writes the version
+# into every plugin.json, commits it, then tags that commit. Release notes live
+# in the GitHub Release only; there is no CHANGELOG.md.
+#
+# Self-contained on purpose: a public repo can't call reusable workflows that
+# live in a private repo. The release commit and tag are pushed as the
+# public-smg-skills GitHub App (contents: write on this repo only), which the
+# "Release branches" ruleset lets through as a bypass actor.
+
+name: release
+
+on:
+  push:
+    branches: [main, uat]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mint release token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install release tooling
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          GIT_AUTHOR_NAME: public-smg-skills[bot]
+          GIT_AUTHOR_EMAIL: 367190958+public-smg-skills[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: public-smg-skills[bot]
+          GIT_COMMITTER_EMAIL: 367190958+public-smg-skills[bot]@users.noreply.github.com
+        run: npx semantic-release

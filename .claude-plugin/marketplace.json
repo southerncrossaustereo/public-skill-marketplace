@@ -1,0 +1,10 @@
+{
+  "name": "public-skill-marketplace",
+  "owner": {
+    "name": "Seven Media Group"
+  },
+  "metadata": {
+    "description": "Claude skills for everyday work, installable without a GitHub account or sign-in."
+  },
+  "plugins": []
+}

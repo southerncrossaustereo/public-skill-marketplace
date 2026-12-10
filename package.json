@@ -1,0 +1,12 @@
+{
+  "name": "public-skill-marketplace",
+  "private": true,
+  "description": "Release tooling only. The skills themselves are Markdown.",
+  "license": "MIT",
+  "devDependencies": {
+    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/git": "^10.0.1",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
+    "semantic-release": "^25.0.9"
+  }
+}
