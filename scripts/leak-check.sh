@@ -30,15 +30,17 @@ if ! grep -qvE '^\s*(#|$)' <<<"$patterns"; then
   exit 2
 fi
 
+# .leak-allow is skipped: its entries are patterns, which don't match their own
+# text. Changes to it are reviewed in PRs, and gitleaks still scans it.
 staged() {
-  git diff --cached -U0 --no-color --no-ext-diff | awk '
+  git diff --cached -U0 --no-color --no-ext-diff -- . ':!.leak-allow' | awk '
     /^\+\+\+ / { file = substr($0, 7); next }
     /^@@ /     { split($3, a, ","); line = substr(a[1], 2); next }
     /^\+/      { print file ":" line "\t" substr($0, 2); line++ }'
 }
 
 tree() {
-  git grep --null -n -I -e '' "${1:-HEAD}" -- . \
+  git grep --null -n -I -e '' "${1:-HEAD}" -- . ':!.leak-allow' \
     | perl -ne 'chomp; my ($f, $n, $t) = split /\0/, $_, 3; $f =~ s/^[^:]+://; print "$f:$n\t$t\n"'
 }
 
